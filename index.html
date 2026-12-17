@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>your healthy pet - ระบบจองคิวออนไลน์</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        teal: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        },
+                        cream: '#faf8f5',
+                        warm: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #faf8f5;
+            color: #1e293b;
+        }
+        /* Smooth step transitions */
+        .step-section {
+            display: none;
+            animation: fadeIn 0.35s ease-out;
+        }
+        .step-section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Ticket perforation effect */
+        .ticket-divider {
+            position: relative;
+            border-top: 2px dashed #cbd5e1;
+        }
+        .ticket-divider::before, .ticket-divider::after {
+            content: '';
+            position: absolute;
+            top: -12px;
+            width: 24px;
+            height: 24px;
+            background-color: #faf8f5;
+            border-radius: 50%;
+        }
+        .ticket-divider::before { left: -36px; }
+        .ticket-divider::after { right: -36px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Header / Navbar -->
+    <header class="bg-white/90 backdrop-blur-md shadow-sm sticky top-0 z-40 border-b border-teal-100">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="goToStep(1)">
+                <div class="w-10 h-10 rounded-2xl bg-teal-600 text-white flex items-center justify-center shadow-md shadow-teal-600/20">
+                    <i class="fa-solid fa-paw text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-teal-900 leading-tight text-lg">คลีนิคสัตว์สุขภาพดี</h1>
+                    <p class="text-[11px] text-teal-600 font-medium tracking-wide">your healthy pet Clinic</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="tel:021234567" class="hidden sm:flex items-center gap-1.5 text-sm text-slate-600 hover:text-teal-700 font-medium transition">
+                    <i class="fa-solid fa-phone-volume text-teal-500"></i>
+                    02-123-4567
+                </a>
+                <button onclick="goToStep(2)" id="header-cta" class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium px-4 py-2 rounded-full shadow-sm transition active:scale-95">
+                    จองคิวเลย
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Progress Stepper (Hidden on Step 1 Home & Step 5 Success) -->
+    <div id="stepper-container" class="hidden bg-white border-b border-slate-100 py-4 px-4 sticky top-16 z-30 shadow-sm">
+        <div class="max-w-3xl mx-auto">
+            <div class="flex items-center justify-between relative">
+                <!-- Progress Line -->
+                <div class="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-slate-100 rounded-full -z-10"></div>
+                <div id="stepper-progress" class="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-teal-500 rounded-full -z-10 transition-all duration-300" style="width: 0%;"></div>
+                
+                <!-- Step 1: Home -->
+                <button onclick="goToStep(1)" class="step-dot flex flex-col items-center gap-1.5 group focus:outline-none" data-step="1">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 bg-teal-600 border-teal-600 text-white transition">
+                        <i class="fa-solid fa-house text-[10px]"></i>
+                    </div>
+                    <span class="text-[11px] sm:text-xs font-medium text-teal-800">หน้าแรก</span>
+                </button>
+
+                <!-- Step 2: Service -->
+                <button onclick="goToStep(2)" class="step-dot flex flex-col items-center gap-1.5 group focus:outline-none" data-step="2">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 bg-white border-slate-300 text-slate-400 transition">2</div>
+                    <span class="text-[11px] sm:text-xs font-medium text-slate-400">เลือกบริการ</span>
+                </button>
+
+                <!-- Step 3: Date & Time -->
+                <button onclick="goToStep(3)" class="step-dot flex flex-col items-center gap-1.5 group focus:outline-none" data-step="3">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 bg-white border-slate-300 text-slate-400 transition">3</div>
+                    <span class="text-[11px] sm:text-xs font-medium text-slate-400">วันและเวลา</span>
+                </button>
+
+                <!-- Step 4: Confirm -->
+                <button onclick="goToStep(4)" class="step-dot flex flex-col items-center gap-1.5 group focus:outline-none" data-step="4">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 bg-white border-slate-300 text-slate-400 transition">4</div>
+                    <span class="text-[11px] sm:text-xs font-medium text-slate-400">ยืนยันการจอง</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+        <!-- ==================== STEP 1: HOME ==================== -->
+        <section id="step-1" class="step-section active">
+            <!-- Hero Section -->
+            <div class="bg-gradient-to-br from-teal-700 via-teal-600 to-teal-800 rounded-3xl p-6 sm:p-12 text-white shadow-xl shadow-teal-900/10 relative overflow-hidden mb-10">
+                <!-- Decorative circles -->
+                <div class="absolute -top-24 -right-24 w-72 h-72 bg-white/10 rounded-full blur-2xl"></div>
+                <div class="absolute -bottom-16 -left-16 w-56 h-56 bg-warm-400/20 rounded-full blur-2xl"></div>
+                
+                <div class="grid md:grid-cols-12 gap-8 items-center relative z-10">
+                    <div class="md:col-span-7 space-y-5">
+                        <span class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm text-teal-50 text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-full border border-white/20">
+                            <i class="fa-solid fa-heart text-warm-400"></i> ดูแลน้องๆ ด้วยความรักและความเชี่ยวชาญ
+                        </span>
+                        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
+                            สุขภาพดีของสัตว์เลี้ยง<br>
+                            <span class="text-warm-300">คือความสุขของเรา</span>
+                        </h2>
+                        <p class="text-teal-50/90 text-sm sm:text-base leading-relaxed max-w-lg">
+                            คลินิกสัตว์ปุยฝ้าย เพ็ทแคร์ พร้อมให้บริการตรวจสุขภาพ ฉีดวัคซีน อาบน้ำ-ตัดขน และศัลยกรรมโดยทีมสัตวแพทย์ผู้เชี่ยวชาญ จองคิวออนไลน์ล่วงหน้า ไม่ต้องรอนาน
+                        </p>
+                        <div class="pt-2 flex flex-wrap gap-3">
+                            <button onclick="goToStep(2)" class="bg-warm-400 hover:bg-warm-500 text-teal-950 font-bold text-base px-8 py-3.5 rounded-2xl shadow-lg shadow-warm-500/25 flex items-center gap-2 transition active:scale-95">
+                                <i class="fa-regular fa-calendar-check"></i> จองคิวเลย
+                            </button>
+                            <a href="#services-preview" class="bg-white/10 hover:bg-white/20 text-white font-medium text-base px-6 py-3.5 rounded-2xl border border-white/25 transition">
+                                ดูบริการของเรา
+                            </a>
+                        </div>
+                    </div>
+                    <div class="md:col-span-5 flex justify-center">
+                        <div class="bg-white/10 backdrop-blur-md p-4 rounded-3xl border border-white/20 shadow-inner w-full max-w-xs">
+                            <div class="bg-cream rounded-2xl p-6 text-center text-slate-800 space-y-4">
+                                <div class="w-20 h-20 mx-auto bg-teal-100 rounded-full flex items-center justify-center text-teal-600 text-4xl shadow-inner">
+                                    <i class="fa-solid fa-cat"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-semibold text-teal-600 uppercase tracking-wider">เวลาทำการ</p>
+                                    <p class="font-bold text-lg text-slate-800 mt-1">ทุกวัน 09:00 - 20:00 น.</p>
+                                    <p class="text-xs text-slate-500 mt-0.5">(พักเที่ยง 12:00 - 13:00 น.)</p>
+                                </div>
+                                <div class="pt-3 border-t border-slate-100 flex items-center justify-center gap-2 text-xs font-medium text-emerald-600">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                    เปิดให้บริการรับจองคิววันนี้
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Highlights / Why Us -->
+            <div class="grid sm:grid-cols-3 gap-5 mb-12">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-start gap-4 hover:shadow-md transition">
+                    <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0 text-xl">
+                        <i class="fa-solid fa-user-doctor"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-slate-800 mb-1">สัตวแพทย์ผู้เชี่ยวชาญ</h3>
+                        <p class="text-sm text-slate-500 leading-relaxed">ทีมแพทย์มากประสบการณ์ ใส่ใจและให้คำปรึกษาอย่างละเอียดเป็นกันเอง</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-start gap-4 hover:shadow-md transition">
+                    <div class="w-12 h-12 rounded-2xl bg-warm-50 text-warm-600 flex items-center justify-center shrink-0 text-xl">
+                        <i class="fa-solid fa-microscope"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-slate-800 mb-1">เครื่องมือทันสมัย</h3>
+                        <p class="text-sm text-slate-500 leading-relaxed">อุปกรณ์ตรวจวินิจฉัยและห้องผ่าตัดสะอาด ได้มาตรฐานสากลและปลอดภัย</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-start gap-4 hover:shadow-md transition">
+                    <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center shrink-0 text-xl">
+                        <i class="fa-solid fa-hand-holding-heart"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-slate-800 mb-1">ดูแลด้วยความรัก</h3>
+                        <p class="text-sm text-slate-500 leading-relaxed">เข้าใจธรรมชาติของน้องๆ ลดความเครียดและความกลัวระหว่างเข้ารับบริการ</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Popular Services Preview -->
+            <div id="services-preview" class="scroll-mt-24">
+                <div class="flex items-end justify-between mb-6">
+                    <div>
+                        <h3 class="text-2xl font-bold text-slate-800">บริการยอดนิยมของเรา</h3>
+                        <p class="text-sm text-slate-500 mt-1">เลือกบริการที่เหมาะกับความต้องการของน้องๆ ได้เลย</p>
+                    </div>
+                    <button onclick="goToStep(2)" class="text-sm font-semibold text-teal-600 hover:text-teal-700 hidden sm:flex items-center gap-1">
+                        ดูทั้งหมดและจองคิว <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+
+                <div id="home-services-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== STEP 2: SELECT SERVICE & PET INFO ==================== -->
+        <section id="step-2" class="step-section">
+            <div class="mb-6">
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">1. เลือกบริการ & ข้อมูลสัตว์เลี้ยง</h2>
+                <p class="text-sm text-slate-500 mt-1">กรุณาเลือกบริการที่ต้องการและกรอกข้อมูลเบื้องต้นของน้องๆ</p>
+            </div>
+
+            <div class="space-y-8">
+                <!-- Service Selection Grid -->
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-3">
+                        เลือกบริการ <span class="text-rose-500">*</span>
+                        <span id="service-error" class="hidden text-xs font-normal text-rose-500 ml-2"><i class="fa-solid fa-circle-exclamation"></i> กรุณาเลือก 1 บริการ</span>
+                    </label>
+                    <div id="booking-services-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- Pet Information Form -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100">
+                    <h3 class="text-lg font-bold text-slate-800 mb-5 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-sm"><i class="fa-solid fa-paw"></i></span>
+                        ข้อมูลสัตว์เลี้ยง
+                    </h3>
+                    
+                    <div class="grid sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="pet-name" class="block text-sm font-medium text-slate-700 mb-1.5">ชื่อสัตว์เลี้ยง <span class="text-rose-500">*</span></label>
+                            <input type="text" id="pet-name" placeholder="เช่น โมจิ, ถุงทอง, บราวนี่" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 transition">
+                            <p id="err-pet-name" class="hidden text-xs text-rose-500 mt-1">กรุณาระบุชื่อสัตว์เลี้ยง</p>
+                        </div>
+
+                        <div>
+                            <label for="pet-type" class="block text-sm font-medium text-slate-700 mb-1.5">ชนิดสัตว์ <span class="text-rose-500">*</span></label>
+                            <select id="pet-type" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 transition">
+                                <option value="">-- เลือกชนิดสัตว์ --</option>
+                                <option value="สุนัข">สุนัข (Dog)</option>
+                                <option value="แมว">แมว (Cat)</option>
+                                <option value="สัตว์พิเศษ (Exotic)">สัตว์พิเศษ (Exotic Pet เช่น กระต่าย, แฮมสเตอร์)</option>
+                            </select>
+                            <p id="err-pet-type" class="hidden text-xs text-rose-500 mt-1">กรุณาเลือกชนิดสัตว์</p>
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <label for="pet-breed-age" class="block text-sm font-medium text-slate-700 mb-1.5">สายพันธุ์ / อายุ (โดยประมาณ)</label>
+                            <input type="text" id="pet-breed-age" placeholder="เช่น ชิวาวา / 2 ปี หรือ สกอตติชโฟลด์ / 8 เดือน" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 transition">
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <label for="pet-symptoms" class="block text-sm font-medium text-slate-700 mb-1.5">อาการเบื้องต้น หรือหมายเหตุเพิ่มเติม</label>
+                            <textarea id="pet-symptoms" rows="3" placeholder="เช่น มีอาการซึม กินอาหารน้อยลง 2 วัน หรือแพ้ยาบางชนิด..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 transition"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="flex items-center justify-between pt-2">
+                    <button onclick="goToStep(1)" class="px-6 py-3 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-medium transition flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-left text-xs"></i> ย้อนกลับ
+                    </button>
+                    <button onclick="validateAndGoToStep(3)" class="px-8 py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-semibold shadow-md shadow-teal-600/20 transition flex items-center gap-2 active:scale-95">
+                        ถัดไป: เลือกวันเวลา <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== STEP 3: SELECT DATE & TIME ==================== -->
+        <section id="step-3" class="step-section">
+            <div class="mb-6">
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">2. เลือกวันและเวลาที่สะดวก</h2>
+                <p class="text-sm text-slate-500 mt-1">ตรวจสอบสถานะคิวว่างแบบเรียลไทม์และเลือกช่วงเวลาที่ต้องการ</p>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-6">
+                <!-- Left Column: Doctor & Calendar -->
+                <div class="lg:col-span-7 space-y-6">
+                    <!-- Vet Selection -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-100">
+                        <label class="block text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-user-doctor text-teal-600"></i> เลือกสัตวแพทย์
+                        </label>
+                        <div class="grid sm:grid-cols-2 gap-3" id="vet-selection-grid">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Date Calendar Grid -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-100">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-regular fa-calendar text-teal-600"></i> เลือกวันที่เข้ารับบริการ
+                            </h3>
+                            <span id="calendar-month-label" class="text-xs font-semibold text-teal-700 bg-teal-50 px-3 py-1 rounded-full"></span>
+                        </div>
+                        
+                        <!-- Weekday Headers -->
+                        <div class="grid grid-cols-7 gap-1 text-center text-xs font-medium text-slate-400 mb-2">
+                            <div>อา.</div><div>จ.</div><div>อ.</div><div>พ.</div><div>พฤ.</div><div>ศ.</div><div>ส.</div>
+                        </div>
+                        
+                        <!-- Calendar Days -->
+                        <div id="calendar-days-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2">
+                            <!-- Populated via JS -->
+                        </div>
+
+                        <!-- Calendar Legend -->
+                        <div class="flex flex-wrap items-center gap-4 mt-4 pt-4 border-t border-slate-100 text-[11px] text-slate-500">
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> ว่างเยอะ</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> ใกล้เต็ม</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span> เต็มแล้ว</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Time Slots -->
+                <div class="lg:col-span-5">
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-100 sticky top-36">
+                        <div class="mb-4">
+                            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-regular fa-clock text-teal-600"></i> เลือกช่วงเวลา
+                            </h3>
+                            <p id="selected-date-display" class="text-xs text-teal-700 font-medium mt-1">กรุณาเลือกวันที่ก่อน</p>
+                        </div>
+
+                        <!-- Time Slots Status Legend -->
+                        <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl mb-4 text-[11px] font-medium">
+                            <span class="flex items-center gap-1.5 text-emerald-700">
+                                <span class="w-2.5 h-2.5 rounded-sm bg-emerald-100 border border-emerald-400"></span> ว่าง
+                            </span>
+                            <span class="flex items-center gap-1.5 text-amber-700">
+                                <span class="w-2.5 h-2.5 rounded-sm bg-amber-100 border border-amber-400"></span> เหลือ 1 คิว
+                            </span>
+                            <span class="flex items-center gap-1.5 text-slate-400">
+                                <span class="w-2.5 h-2.5 rounded-sm bg-slate-200 border border-slate-300"></span> เต็ม
+                            </span>
+                        </div>
+
+                        <!-- Time Slots Grid -->
+                        <div id="time-slots-grid" class="grid grid-cols-2 gap-2.5">
+                            <!-- Populated via JS -->
+                        </div>
+
+                        <p id="err-time-slot" class="hidden text-xs text-rose-500 mt-3 text-center bg-rose-50 p-2 rounded-xl">
+                            <i class="fa-solid fa-circle-exclamation"></i> กรุณาเลือกช่วงเวลาที่ว่าง 1 ช่วง
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="flex items-center justify-between pt-8">
+                <button onclick="goToStep(2)" class="px-6 py-3 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-medium transition flex items-center gap-2">
+                    <i class="fa-solid fa-arrow-left text-xs"></i> ย้อนกลับ
+                </button>
+                <button onclick="validateAndGoToStep(4)" class="px-8 py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-semibold shadow-md shadow-teal-600/20 transition flex items-center gap-2 active:scale-95">
+                    ถัดไป: ยืนยันการจอง <i class="fa-solid fa-arrow-right text-xs"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== STEP 4: CONFIRM BOOKING ==================== -->
+        <section id="step-4" class="step-section">
+            <div class="mb-6">
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">3. ยืนยันการจองคิว</h2>
+                <p class="text-sm text-slate-500 mt-1">ตรวจสอบรายละเอียดการจองและกรอกข้อมูลเจ้าของสัตว์เพื่อรับการยืนยัน</p>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-6 items-start">
+                <!-- Left Column: Owner Info Form -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100">
+                    <h3 class="text-lg font-bold text-slate-800 mb-5 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-sm"><i class="fa-regular fa-user"></i></span>
+                        ข้อมูลเจ้าของสัตว์
+                    </h3>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label for="owner-name" class="block text-sm font-medium text-slate-700 mb-1.5">ชื่อ-นามสกุล <span class="text-rose-500">*</span></label>
+                            <input type="text" id="owner-name" placeholder="เช่น คุณสมชาย ใจดี" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 transition">
+                            <p id="err-owner-name" class="hidden text-xs text-rose-500 mt-1">กรุณาระบุชื่อ-นามสกุล</p>
+                        </div>
+
+                        <div>
+                            <label for="owner-phone" class="block text-sm font-medium text-slate-700 mb-1.5">เบอร์โทรศัพท์ติดต่อ <span class="text-rose-500">*</span></label>
+                            <input type="tel" id="owner-phone" placeholder="08X-XXX-XXXX" maxlength="10" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 transition">
+                            <p id="err-owner-phone" class="hidden text-xs text-rose-500 mt-1">กรุณาระบุเบอร์โทรศัพท์ 9-10 หลักให้ถูกต้อง</p>
+                        </div>
+
+                        <div>
+                            <label for="owner-contact" class="block text-sm font-medium text-slate-700 mb-1.5">อีเมล หรือ Line ID (สำหรับรับแจ้งเตือน)</label>
+                            <input type="text" id="owner-contact" placeholder="example@email.com หรือ @lineid" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 transition">
+                        </div>
+
+                        <div class="pt-2">
+                            <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                                <input type="checkbox" id="accept-terms" checked class="mt-1 w-4 h-4 rounded text-teal-600 focus:ring-teal-500 border-slate-300">
+                                <span class="text-xs text-slate-500 leading-relaxed">ข้าพเจ้ายืนยันว่าข้อมูลข้างต้นถูกต้อง และยอมรับให้คลินิกติดต่อกลับกรณีมีการเปลี่ยนแปลงคิวหรือสอบถามอาการเพิ่มเติม</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Summary Box -->
+                <div class="lg:col-span-5 bg-teal-900 text-white rounded-3xl p-6 shadow-xl shadow-teal-900/15">
+                    <h3 class="text-base font-bold border-b border-white/15 pb-3 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-list text-warm-400"></i> สรุปรายละเอียดการจอง
+                    </h3>
+
+                    <div class="space-y-3.5 text-sm">
+                        <div class="flex justify-between gap-2">
+                            <span class="text-teal-200/80">บริการที่เลือก</span>
+                            <span id="sum-service" class="font-semibold text-right">-</span>
+                        </div>
+                        <div class="flex justify-between gap-2">
+                            <span class="text-teal-200/80">สัตว์เลี้ยง</span>
+                            <span id="sum-pet" class="font-semibold text-right">-</span>
+                        </div>
+                        <div class="flex justify-between gap-2">
+                            <span class="text-teal-200/80">สัตวแพทย์</span>
+                            <span id="sum-vet" class="font-semibold text-right">-</span>
+                        </div>
+                        <div class="flex justify-between gap-2">
+                            <span class="text-teal-200/80">วันที่นัดหมาย</span>
+                            <span id="sum-date" class="font-semibold text-right text-warm-300">-</span>
+                        </div>
+                        <div class="flex justify-between gap-2">
+                            <span class="text-teal-200/80">เวลา</span>
+                            <span id="sum-time" class="font-semibold text-right text-warm-300">-</span>
+                        </div>
+
+                        <div class="border-t border-white/15 pt-4 mt-4 flex justify-between items-baseline">
+                            <span class="text-teal-100">ค่าบริการประเมินเริ่มต้น</span>
+                            <span id="sum-price" class="text-2xl font-bold text-warm-400">-</span>
+                        </div>
+                        <p class="text-[11px] text-teal-200/70 text-right">*ชำระเงินจริงที่หน้าเคาน์เตอร์หลังรับบริการ</p>
+                    </div>
+
+                    <button onclick="submitBooking()" class="w-full mt-6 bg-warm-400 hover:bg-warm-500 text-teal-950 font-bold py-3.5 rounded-2xl shadow-lg transition active:scale-95 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-check-circle"></i> ยืนยันการจองคิว
+                    </button>
+                </div>
+            </div>
+
+            <!-- Back Button -->
+            <div class="pt-6">
+                <button onclick="goToStep(3)" class="px-6 py-3 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-medium transition flex items-center gap-2">
+                    <i class="fa-solid fa-arrow-left text-xs"></i> ย้อนกลับไปแก้ไขวันเวลา
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== STEP 5: SUCCESS TICKET ==================== -->
+        <section id="step-5" class="step-section">
+            <div class="max-w-lg mx-auto">
+                <div class="text-center mb-6">
+                    <div class="w-20 h-20 mx-auto bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-4xl mb-4 shadow-inner">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">จองคิวสำเร็จเรียบร้อย!</h2>
+                    <p class="text-sm text-slate-500 mt-1">กรุณามาถึงคลินิกก่อนเวลานัดประมาณ 10 นาที</p>
+                </div>
+
+                <!-- Booking Ticket Card -->
+                <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 overflow-hidden">
+                    <div class="bg-teal-600 p-6 text-white text-center">
+                        <p class="text-xs text-teal-100 uppercase tracking-widest mb-1">หมายเลขการจอง (Booking ID)</p>
+                        <div class="flex items-center justify-center gap-2">
+                            <span id="ticket-id" class="text-2xl sm:text-3xl font-bold tracking-wider">PF-2026-8492</span>
+                            <button onclick="copyBookingId()" title="คัดลอกรหัส" class="bg-white/20 hover:bg-white/30 p-2 rounded-lg text-sm transition">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="p-6 sm:p-8 space-y-4">
+                        <div class="grid grid-cols-2 gap-4 text-sm">
+                            <div>
+                                <p class="text-xs text-slate-400">เจ้าของสัตว์</p>
+                                <p id="ticket-owner" class="font-semibold text-slate-800 mt-0.5">-</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400">เบอร์ติดต่อ</p>
+                                <p id="ticket-phone" class="font-semibold text-slate-800 mt-0.5">-</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400">สัตว์เลี้ยง</p>
+                                <p id="ticket-pet" class="font-semibold text-slate-800 mt-0.5">-</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400">สัตวแพทย์</p>
+                                <p id="ticket-vet" class="font-semibold text-slate-800 mt-0.5">-</p>
+                            </div>
+                        </div>
+
+                        <div class="ticket-divider my-5"></div>
+
+                        <div class="bg-teal-50 rounded-2xl p-4 flex items-center justify-between">
+                            <div>
+                                <p class="text-xs text-teal-600 font-medium">วันและเวลานัดหมาย</p>
+                                <p id="ticket-datetime" class="font-bold text-teal-900 text-base mt-0.5">-</p>
+                            </div>
+                            <i class="fa-regular fa-calendar-check text-2xl text-teal-500"></i>
+                        </div>
+
+                        <div class="flex justify-between items-center text-sm pt-2">
+                            <span class="text-slate-500" id="ticket-service-name">บริการ</span>
+                            <span class="font-bold text-teal-700 text-lg" id="ticket-price">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex flex-col sm:flex-row gap-3 mt-8">
+                    <button onclick="resetAndBookNew()" class="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3.5 rounded-2xl shadow-md transition">
+                        <i class="fa-solid fa-plus mr-1.5"></i> จองคิวใหม่
+                    </button>
+                    <button onclick="goToStep(1)" class="flex-1 bg-white hover:bg-slate-50 text-slate-700 font-semibold py-3.5 rounded-2xl border border-slate-200 transition">
+                        กลับหน้าแรก
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-100 py-6 mt-auto">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+            <p>© 2026 ปุยฝ้าย เพ็ทแคร์ (PuiFai PetCare Clinic). สงวนลิขสิทธิ์.</p>
+            <p><i class="fa-solid fa-location-dot text-teal-500 mr-1"></i> 123 ถ.สุขภาพสัตว์ แขวงใจดี เขตปุยฝ้าย กรุงเทพฯ</p>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // --- 1. Mock Data ---
+        const SERVICES = [
+            { id: 'checkup', name: 'ตรวจสุขภาพทั่วไป', price: 350, duration: '30 นาที', icon: 'fa-stethoscope', color: 'bg-teal-50 text-teal-600', desc: 'ตรวจร่างกายเบื้องต้น ฟังเสียงหัวใจ ปอด และให้คำปรึกษา' },
+            { id: 'vaccine', name: 'ฉีดวัคซีนประจำปี', price: 450, duration: '20 นาที', icon: 'fa-syringe', color: 'bg-sky-50 text-sky-600', desc: 'วัคซีนป้องกันโรคสำคัญสำหรับสุนัข แมว และสัตว์พิเศษ' },
+            { id: 'grooming', name: 'อาบน้ำ - ตัดขน', price: 500, duration: '90 นาที', icon: 'fa-bath', color: 'bg-amber-50 text-amber-600', desc: 'อาบน้ำด้วยแชมพูสูตรอ่อนโยน ตัดเล็บ เช็ดหู และแต่งขน' },
+            { id: 'surgery', name: 'ทำหมัน / ผ่าตัดเล็ก', price: 1500, duration: '120 นาที', icon: 'fa-kit-medical', color: 'bg-rose-50 text-rose-500', desc: 'โดยทีมสัตวแพทย์ผู้เชี่ยวชาญ พร้อมระบบวางยาสลบปลอดภัย' },
+            { id: 'dental', name: 'ตรวจฟันและขูดหินปูน', price: 1200, duration: '60 นาที', icon: 'fa-tooth', color: 'bg-emerald-50 text-emerald-600', desc: 'ดูแลสุขภาพช่องปาก ลดกลิ่นปากและป้องกันโรคเหงือกอักเสบ' },
+            { id: 'blood', name: 'ตรวจเลือด / ตรวจทางแล็บ', price: 650, duration: '30 นาที', icon: 'fa-vial', color: 'bg-purple-50 text-purple-600', desc: 'ตรวจค่าตับ ไต ความสมบูรณ์ของเม็ดเลือด รู้ผลไว' },
+        ];
+
+        const VETS = [
+            { id: 'any', name: 'ไม่ระบุแพทย์', role: 'จัดคิวแพทย์ที่ว่างเร็วที่สุด', icon: 'fa-hospital-user' },
+            { id: 'dr-fah', name: 'สพ.ญ. ปุยฝ้าย ใจดี', role: 'อายุรศาสตร์ & วัคซีน', icon: 'fa-user-doctor' },
+            { id: 'dr-ton', name: 'น.สพ. ต้นกล้า รักสัตว์', role: 'ศัลยศาสตร์ & ทันตกรรม', icon: 'fa-user-doctor' },
+            { id: 'dr-may', name: 'สพ.ญ. เมย์ลินดา', role: 'เชี่ยวชาญสัตว์พิเศษ (Exotic)', icon: 'fa-user-doctor' },
+        ];
+
+        const BASE_TIME_SLOTS = [
+            '09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'
+        ];
+
+        // State Management
+        let state = {
+            currentStep: 1,
+            serviceId: null,
+            pet: { name: '', type: '', breedAge: '', symptoms: '' },
+            vetId: 'any',
+            selectedDate: null, // YYYY-MM-DD
+            selectedTime: null, // HH:mm
+            owner: { name: '', phone: '', contact: '' }
+        };
+
+        // Generate 14 days from today with deterministic mock availability
+        const today = new Date();
+        const availableDates = [];
+        const thaiMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+        const thaiFullDays = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+
+        function formatDateKey(date) {
+            return date.toISOString().split('T')[0];
+        }
+
+        function formatThaiDate(dateStr) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            return `วัน${thaiFullDays[dt.getDay()]}ที่ ${d} ${thaiMonths[m - 1]} ${y + 543}`;
+        }
+
+        // Deterministic pseudo-random based on date string & time slot
+        function getSlotStatus(dateStr, timeStr) {
+            let hash = 0;
+            const key = dateStr + timeStr;
+            for (let i = 0; i < key.length; i++) {
+                hash = ((hash << 5) - hash) + key.charCodeAt(i);
+                hash |= 0;
+            }
+            const mod = Math.abs(hash) % 10;
+            if (mod < 2) return 'full';      // 20% full
+            if (mod < 5) return 'limited';   // 30% limited (1 left)
+            return 'available';              // 50% available
+        }
+
+        function getDayOverallStatus(dateStr) {
+            let fullCount = 0;
+            let limitedCount = 0;
+            BASE_TIME_SLOTS.forEach(t => {
+                const st = getSlotStatus(dateStr, t);
+                if (st === 'full') fullCount++;
+                if (st === 'limited') limitedCount++;
+            });
+            if (fullCount === BASE_TIME_SLOTS.length) return 'full';
+            if (fullCount >= 4 || limitedCount >= 4) return 'limited';
+            return 'available';
+        }
+
+        // --- 2. Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderHomeServices();
+            renderBookingServices();
+            renderVets();
+            renderCalendar();
+            
+            // Pre-select today
+            const firstAvailable = formatDateKey(today);
+            selectDate(firstAvailable);
+        });
+
+        // --- 3. Toast Notification ---
+        function showToast(message, type = 'warning') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                warning: 'bg-amber-500 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-teal-700 text-white'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                warning: 'fa-triangle-exclamation',
+                error: 'fa-circle-xmark',
+                info: 'fa-circle-info'
+            };
+
+            toast.className = `${colors[type]} px-4 py-3 rounded-2xl shadow-lg flex items-center gap-3 text-sm font-medium pointer-events-auto transform transition-all duration-300 translate-x-full opacity-0`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type]} text-base"></i><span>${message}</span>`;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-x-full', 'opacity-0');
+            });
+            setTimeout(() => {
+                toast.classList.add('translate-x-full', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // --- 4. Render Functions ---
+        function renderHomeServices() {
+            const grid = document.getElementById('home-services-grid');
+            grid.innerHTML = SERVICES.slice(0, 3).map(s => `
+                <div onclick="quickSelectService('${s.id}')" class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 hover:shadow-lg hover:border-teal-200 transition cursor-pointer group flex flex-col justify-between">
+                    <div>
+                        <div class="w-14 h-14 rounded-2xl ${s.color} flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
+                            <i class="fa-solid ${s.icon}"></i>
+                        </div>
+                        <h4 class="font-bold text-slate-800 text-lg mb-1">${s.name}</h4>
+                        <p class="text-sm text-slate-500 leading-relaxed mb-4">${s.desc}</p>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+                        <div>
+                            <span class="text-xs text-slate-400">เริ่มต้น</span>
+                            <p class="font-bold text-teal-700 text-lg">฿${s.price.toLocaleString()}</p>
+                        </div>
+                        <span class="text-xs font-medium bg-slate-100 text-slate-600 px-3 py-1 rounded-full">
+                            <i class="fa-regular fa-clock mr-1"></i>${s.duration}
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderBookingServices() {
+            const grid = document.getElementById('booking-services-grid');
+            grid.innerHTML = SERVICES.map(s => {
+                const isSelected = state.serviceId === s.id;
+                return `
+                <div onclick="selectService('${s.id}')" class="service-card relative bg-white rounded-2xl p-5 border-2 transition cursor-pointer ${isSelected ? 'border-teal-500 bg-teal-50/40 shadow-md ring-2 ring-teal-500/20' : 'border-slate-100 hover:border-teal-300 shadow-sm'}">
+                    ${isSelected ? '<div class="absolute top-3 right-3 w-6 h-6 bg-teal-600 text-white rounded-full flex items-center justify-center text-xs"><i class="fa-solid fa-check"></i></div>' : ''}
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-11 h-11 rounded-xl ${s.color} flex items-center justify-center text-lg shrink-0">
+                            <i class="fa-solid ${s.icon}"></i>
+                        </div>
+                        <div class="flex-1 min-w-0 pr-4">
+                            <h4 class="font-bold text-slate-800 text-sm">${s.name}</h4>
+                            <p class="text-xs text-slate-500 mt-1 line-clamp-2">${s.desc}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between mt-4 pt-3 border-t border-slate-100/80 text-xs">
+                        <span class="font-bold text-teal-700 text-sm">฿${s.price.toLocaleString()}</span>
+                        <span class="text-slate-400"><i class="fa-regular fa-clock mr-1"></i>${s.duration}</span>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderVets() {
+            const grid = document.getElementById('vet-selection-grid');
+            grid.innerHTML = VETS.map(v => {
+                const isSelected = state.vetId === v.id;
+                return `
+                <button type="button" onclick="selectVet('${v.id}')" class="flex items-center gap-3 p-3 rounded-2xl border-2 text-left transition ${isSelected ? 'border-teal-500 bg-teal-50/50 shadow-sm' : 'border-slate-100 hover:border-teal-200 bg-white'}">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center text-base shrink-0 ${isSelected ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-500'}">
+                        <i class="fa-solid ${v.icon}"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="font-semibold text-sm text-slate-800 truncate">${v.name}</p>
+                        <p class="text-[11px] text-slate-500 truncate">${v.role}</p>
+                    </div>
+                </button>`;
+            }).join('');
+        }
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendar-days-grid');
+            const monthLabel = document.getElementById('calendar-month-label');
+            monthLabel.textContent = `${thaiMonths[today.getMonth()]} ${today.getFullYear() + 543}`;
+            
+            grid.innerHTML = '';
+            
+            // Empty padding slots for first day alignment
+            const startDayOfWeek = today.getDay();
+            for (let i = 0; i < startDayOfWeek; i++) {
+                const empty = document.createElement('div');
+                grid.appendChild(empty);
+            }
+
+            // Show next 21 days
+            for (let i = 0; i < 21; i++) {
+                const dt = new Date(today);
+                dt.setDate(today.getDate() + i);
+                const dateKey = formatDateKey(dt);
+                const status = getDayOverallStatus(dateKey);
+                const isSelected = state.selectedDate === dateKey;
+
+                const dotColor = status === 'available' ? 'bg-emerald-500' : (status === 'limited' ? 'bg-amber-400' : 'bg-slate-300');
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectDate(dateKey);
+                btn.className = `flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl border-2 transition ${
+                    isSelected 
+                        ? 'bg-teal-600 border-teal-600 text-white shadow-md scale-105' 
+                        : 'bg-white border-slate-100 hover:border-teal-300 text-slate-700'
+                }`;
+                
+                btn.innerHTML = `
+                    <span class="text-sm font-bold leading-none">${dt.getDate()}</span>
+                    <span class="w-1.5 h-1.5 rounded-full mt-1.5 ${isSelected ? 'bg-white' : dotColor}"></span>
+                `;
+                grid.appendChild(btn);
+            }
+        }
+
+        function renderTimeSlots() {
+            const grid = document.getElementById('time-slots-grid');
+            const dateDisplay = document.getElementById('selected-date-display');
+            
+            if (!state.selectedDate) {
+                dateDisplay.textContent = 'กรุณาเลือกวันที่ก่อน';
+                grid.innerHTML = '';
+                return;
+            }
+
+            dateDisplay.textContent = `คิวว่างสำหรับ: ${formatThaiDate(state.selectedDate)}`;
+
+            grid.innerHTML = BASE_TIME_SLOTS.map(time => {
+                const status = getSlotStatus(state.selectedDate, time);
+                const isSelected = state.selectedTime === time;
+
+                if (status === 'full') {
+                    return `
+                    <button type="button" disabled class="flex flex-col items-center justify-center p-3 rounded-2xl border border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed opacity-75">
+                        <span class="text-sm font-semibold line-through">${time} น.</span>
+                        <span class="text-[11px] mt-0.5 font-medium">เต็ม</span>
+                    </button>`;
+                }
+
+                if (isSelected) {
+                    return `
+                    <button type="button" onclick="selectTime('${time}')" class="flex flex-col items-center justify-center p-3 rounded-2xl border-2 border-teal-600 bg-teal-600 text-white shadow-md transition active:scale-95">
+                        <span class="text-sm font-bold">${time} น.</span>
+                        <span class="text-[11px] mt-0.5 text-teal-100 font-medium"><i class="fa-solid fa-check mr-1"></i>เลือกแล้ว</span>
+                    </button>`;
+                }
+
+                if (status === 'limited') {
+                    return `
+                    <button type="button" onclick="selectTime('${time}')" class="flex flex-col items-center justify-center p-3 rounded-2xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 transition active:scale-95">
+                        <span class="text-sm font-bold">${time} น.</span>
+                        <span class="text-[11px] mt-0.5 text-amber-600 font-semibold">เหลือ 1 คิว</span>
+                    </button>`;
+                }
+
+                // Available
+                return `
+                <button type="button" onclick="selectTime('${time}')" class="flex flex-col items-center justify-center p-3 rounded-2xl border border-emerald-200 bg-white hover:bg-emerald-50 hover:border-emerald-400 text-slate-800 transition active:scale-95">
+                    <span class="text-sm font-bold">${time} น.</span>
+                    <span class="text-[11px] mt-0.5 text-emerald-600 font-medium">ว่าง</span>
+                </button>`;
+            }).join('');
+        }
+
+        // --- 5. Interactions ---
+        function quickSelectService(serviceId) {
+            state.serviceId = serviceId;
+            renderBookingServices();
+            goToStep(2);
+        }
+
+        function selectService(serviceId) {
+            state.serviceId = serviceId;
+            document.getElementById('service-error').classList.add('hidden');
+            renderBookingServices();
+        }
+
+        function selectVet(vetId) {
+            state.vetId = vetId;
+            renderVets();
+        }
+
+        function selectDate(dateKey) {
+            state.selectedDate = dateKey;
+            state.selectedTime = null; // reset time when date changes
+            document.getElementById('err-time-slot').classList.add('hidden');
+            renderCalendar();
+            renderTimeSlots();
+        }
+
+        function selectTime(timeStr) {
+            state.selectedTime = timeStr;
+            document.getElementById('err-time-slot').classList.add('hidden');
+            renderTimeSlots();
+        }
+
+        // --- 6. Navigation & Stepper ---
+        function goToStep(stepNumber) {
+            state.currentStep = stepNumber;
+
+            // Show/hide sections
+            document.querySelectorAll('.step-section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(`step-${stepNumber}`).classList.add('active');
+
+            // Header CTA & Stepper visibility
+            const stepper = document.getElementById('stepper-container');
+            const headerCta = document.getElementById('header-cta');
+            if (stepNumber === 1 || stepNumber === 5) {
+                stepper.classList.add('hidden');
+                headerCta.classList.remove('hidden');
+            } else {
+                stepper.classList.remove('hidden');
+                headerCta.classList.add('hidden');
+                updateStepperUI(stepNumber);
+            }
+
+            if (stepNumber === 4) {
+                populateSummary();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateStepperUI(current) {
+            const progressMap = { 2: '33%', 3: '66%', 4: '100%' };
+            document.getElementById('stepper-progress').style.width = progressMap[current] || '0%';
+
+            document.querySelectorAll('.step-dot').forEach(btn => {
+                const s = Number(btn.dataset.step);
+                const circle = btn.querySelector('div');
+                const label = btn.querySelector('span');
+
+                if (s < current) {
+                    circle.className = 'w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 bg-teal-600 border-teal-600 text-white transition';
+                    circle.innerHTML = '<i class="fa-solid fa-check text-[10px]"></i>';
+                    label.className = 'text-[11px] sm:text-xs font-medium text-teal-800';
+                } else if (s === current) {
+                    circle.className = 'w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 bg-teal-600 border-teal-600 text-white shadow-md shadow-teal-500/30 scale-110 transition';
+                    circle.textContent = s;
+                    label.className = 'text-[11px] sm:text-xs font-bold text-teal-800';
+                } else {
+                    circle.className = 'w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 bg-white border-slate-300 text-slate-400 transition';
+                    circle.textContent = s;
+                    label.className = 'text-[11px] sm:text-xs font-medium text-slate-400';
+                }
+            });
+        }
+
+        // --- 7. Validation ---
+        function validateAndGoToStep(targetStep) {
+            if (targetStep === 3) {
+                let valid = true;
+                if (!state.serviceId) {
+                    document.getElementById('service-error').classList.remove('hidden');
+                    valid = false;
+                }
+                const petName = document.getElementById('pet-name').value.trim();
+                const petType = document.getElementById('pet-type').value;
+                
+                if (!petName) {
+                    document.getElementById('err-pet-name').classList.remove('hidden');
+                    valid = false;
+                } else {
+                    document.getElementById('err-pet-name').classList.add('hidden');
+                }
+
+                if (!petType) {
+                    document.getElementById('err-pet-type').classList.remove('hidden');
+                    valid = false;
+                } else {
+                    document.getElementById('err-pet-type').classList.add('hidden');
+                }
+
+                if (!valid) {
+                    showToast('กรุณาเลือกบริการและกรอกข้อมูลสัตว์เลี้ยงให้ครบถ้วน', 'warning');
+                    return;
+                }
+
+                // Save state
+                state.pet = {
+                    name: petName,
+                    type: petType,
+                    breedAge: document.getElementById('pet-breed-age').value.trim(),
+                    symptoms: document.getElementById('pet-symptoms').value.trim()
+                };
+                goToStep(3);
+            } else if (targetStep === 4) {
+                if (!state.selectedDate || !state.selectedTime) {
+                    document.getElementById('err-time-slot').classList.remove('hidden');
+                    showToast('กรุณาเลือกวันที่และช่วงเวลาที่ว่าง', 'warning');
+                    return;
+                }
+                goToStep(4);
+            }
+        }
+
+        function populateSummary() {
+            const service = SERVICES.find(s => s.id === state.serviceId);
+            const vet = VETS.find(v => v.id === state.vetId);
+
+            document.getElementById('sum-service').textContent = service ? service.name : '-';
+            document.getElementById('sum-pet').textContent = `${state.pet.name} (${state.pet.type})`;
+            document.getElementById('sum-vet').textContent = vet ? vet.name : '-';
+            document.getElementById('sum-date').textContent = formatThaiDate(state.selectedDate);
+            document.getElementById('sum-time').textContent = `${state.selectedTime} น.`;
+            document.getElementById('sum-price').textContent = service ? `฿${service.price.toLocaleString()}` : '-';
+        }
+
+        function submitBooking() {
+            const ownerName = document.getElementById('owner-name').value.trim();
+            const ownerPhone = document.getElementById('owner-phone').value.trim();
+            const ownerContact = document.getElementById('owner-contact').value.trim();
+            const accepted = document.getElementById('accept-terms').checked;
+
+            let valid = true;
+            if (!ownerName) {
+                document.getElementById('err-owner-name').classList.remove('hidden');
+                valid = false;
+            } else {
+                document.getElementById('err-owner-name').classList.add('hidden');
+            }
+
+            if (!/^\d{9,10}$/.test(ownerPhone.replace(/-/g, ''))) {
+                document.getElementById('err-owner-phone').classList.remove('hidden');
+                valid = false;
+            } else {
+                document.getElementById('err-owner-phone').classList.add('hidden');
+            }
+
+            if (!accepted) {
+                showToast('กรุณากดยอมรับเงื่อนไขก่อนยืนยันการจอง', 'warning');
+                return;
+            }
+
+            if (!valid) {
+                showToast('กรุณากรอกข้อมูลเจ้าของสัตว์ให้ครบถ้วนและถูกต้อง', 'error');
+                return;
+            }
+
+            state.owner = { name: ownerName, phone: ownerPhone, contact: ownerContact };
+
+            // Generate Booking ID
+            const randNum = Math.floor(1000 + Math.random() * 9000);
+            const bookingId = `PF-${today.getFullYear()}-${randNum}`;
+            const service = SERVICES.find(s => s.id === state.serviceId);
+            const vet = VETS.find(v => v.id === state.vetId);
+
+            // Populate Ticket
+            document.getElementById('ticket-id').textContent = bookingId;
+            document.getElementById('ticket-owner').textContent = state.owner.name;
+            document.getElementById('ticket-phone').textContent = state.owner.phone;
+            document.getElementById('ticket-pet').textContent = `${state.pet.name} (${state.pet.type})`;
+            document.getElementById('ticket-vet').textContent = vet.name;
+            document.getElementById('ticket-datetime').textContent = `${formatThaiDate(state.selectedDate)} เวลา ${state.selectedTime} น.`;
+            document.getElementById('ticket-service-name').textContent = service.name;
+            document.getElementById('ticket-price').textContent = `฿${service.price.toLocaleString()}`;
+
+            showToast('ยืนยันการจองคิวสำเร็จเรียบร้อย!', 'success');
+            goToStep(5);
+        }
+
+        function copyBookingId() {
+            const text = document.getElementById('ticket-id').textContent;
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('คัดลอกหมายเลขการจองแล้ว', 'info');
+        }
+
+        function resetAndBookNew() {
+            state.serviceId = null;
+            state.selectedTime = null;
+            state.vetId = 'any';
+            document.getElementById('pet-name').value = '';
+            document.getElementById('pet-type').value = '';
+            document.getElementById('pet-breed-age').value = '';
+            document.getElementById('pet-symptoms').value = '';
+            renderBookingServices();
+            renderVets();
+            renderTimeSlots();
+            goToStep(2);
+        }
+    </script>
+</body>
+</html>
